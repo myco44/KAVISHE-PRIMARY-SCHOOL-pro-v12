@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kavishe Primay school — Mtaala wa Kitaifa (TET)</title>
+    <!-- Tailwind CSS kwa ajili ya muundo wa kisasa na wa kuvutia -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts ya kutengeneza fonti nzuri kwa watoto na wazazi -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome kwa Icons za elimu -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #070a13;
+            color: #f3f4f6;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .school-gradient {
+            background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+        }
+        .accent-gradient {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070a13;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <nav class="border-b border-gray-800 bg-slate-950/90 sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl school-gradient flex items-center justify-center text-white text-2xl shadow-lg shadow-blue-500/20">
+                    <i class="fa-solid fa-graduation-cap animate-bounce"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-1.5">
+                        KAVISHE Primary school <span class="text-[10px] px-2 py-0.5 rounded accent-gradient text-white font-bold">V 2.0 PRO</span>
+                    </h1>
+                    <p class="text-xs text-gray-400">Msaidizi wa Kujifunza kuanzia Chekechea hadi Darasa la 7 (<strong class="text-white">TET</strong>)</p>
+                </div>
+            </div>
+
+            <!-- API KEY SETTING -->
+            <div class="glass-card px-3 py-1.5 rounded-xl flex items-center gap-2 border border-slate-800">
+                <i class="fa-solid fa-key text-yellow-500 text-xs"></i>
+                <input type="password" id="apiKeyInput" placeholder="Weka namba  yakujiunga na darasa ..." class="bg-transparent border-none text-xs text-gray-200 focus:outline-none focus:ring-0 w-44 md:w-56" onchange="saveApiKey()">
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 mt-6">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- UPANDE WA KUSHOTO: CHAGUA DARASA, SOMO, NA MADA (Col: 4) -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <!-- KADI YA KUCHAGUA DARASA -->
+                <div class="glass-card p-5 rounded-2xl border border-slate-800">
+                    <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-school text-blue-400 mr-1.5"></i> 1. Chagua Darasa:</h3>
+                    <div class="grid grid-cols-2 gap-2" id="classSelector">
+                        <!-- Madarasa kuanzia Chekechea hadi la 7 yatajazwa na JS -->
+                    </div>
+                </div>
+
+                <!-- KADI YA KUCHAGUA SOMO -->
+                <div class="glass-card p-5 rounded-2xl border border-slate-800">
+                    <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-book text-blue-400 mr-1.5"></i> 2. Masomo ya Mtaala:</h3>
+                    <div class="space-y-2 max-h-[220px] overflow-y-auto pr-1" id="subjectSelector">
+                        <p class="text-xs text-gray-500 text-center py-4">Tafadhali chagua darasa kwanza kuona masomo yake.</p>
+                    </div>
+                </div>
+
+                <!-- ORODHA YA MADA (SYLLABUS TOPICS) NA KIUNGANISHI CHA AI -->
+                <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-3">
+                    <div class="flex justify-between items-center border-b border-gray-800 pb-2">
+                        <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider"><i class="fa-solid fa-list-ol text-blue-400 mr-1.5"></i> 3. Mada za Masomo:</h3>
+                        <!-- Kitufe cha AI cha kuvuta mada zote -->
+                        <button id="btnFetchTopics" onclick="fetchSyllabusViaAi()" class="hidden text-[10px] bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-400 border border-yellow-500/30 px-2 py-1 rounded transition flex items-center gap-1 font-bold">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Vuta zote za TET
+                        </button>
+                    </div>
+                    <div class="space-y-2 max-h-[250px] overflow-y-auto pr-1" id="topicSelector">
+                        <p class="text-xs text-gray-500 text-center py-4">Chagua Darasa na Somo ili kupata orodha ya mada za kusoma.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- UPANDE WA KATI/KULIA: JALADA LA SOMO, MAZOEZI NA MWALIMU AI (Col: 8) -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <!-- STATUS BAR YA SASA -->
+                <div class="glass-card p-4 rounded-2xl border border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-950 text-blue-400 flex items-center justify-center text-lg">
+                            <i id="statusIcon" class="fa-solid fa-book-reader"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-gray-400 block uppercase font-bold tracking-wider">Somo unalosoma sasa:</span>
+                            <strong id="statusText" class="text-sm text-white">Anza kwa kuchagua darasa na somo...</strong>
+                        </div>
+                    </div>
+                    <span id="classBadge" class="hidden text-xs px-2.5 py-1 rounded-full school-gradient text-white font-bold">Standard 6</span>
+                </div>
+
+                <!-- NAVIGATION TABS ZA MASOMO (Soma Maelezo vs Fanya Mazoezi) -->
+                <div class="flex gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-gray-800">
+                    <button onclick="switchLessonTab('notes')" id="btn_tab_notes" class="flex-1 py-3 text-xs font-bold rounded-lg text-blue-400 bg-slate-900 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-book-open"></i> SOMA MAELEZO YA KITABU
+                    </button>
+                    <button onclick="switchLessonTab('quiz')" id="btn_tab_quiz" class="flex-1 py-3 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-pen"></i> MAZOEZI YA MITIHANI (QUIZ)
+                    </button>
+                </div>
+
+                <!-- TUKIO LA 1: SEHEMU YA NOTES YA MADA -->
+                <div id="tab_notes" class="lesson-tab-content glass-card rounded-2xl p-6 border border-slate-800 space-y-4">
+                    <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                        <h4 class="font-black text-sm text-blue-400 uppercase tracking-wider" id="notesTitle">Muhtasari wa Somo</h4>
+                        <button onclick="teachMeNow()" class="text-xs school-gradient text-white px-3.5 py-2 rounded-xl font-bold hover:opacity-90 transition flex items-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-chalkboard-user"></i> Fundisha sasa hivi <i class="fa-solid fa-bolt animate-pulse"></i>
+                        </button>
+                    </div>
+
+                    <!-- Eneo ambalo Mada inaandikwa ki-typewriter -->
+                    <div id="lessonContentContainer" class="p-5 bg-slate-950/60 rounded-xl border border-slate-900 text-sm leading-relaxed text-gray-300 min-h-[300px] space-y-3">
+                        <p class="text-gray-400 text-center py-16">
+                            <i class="fa-solid fa-lightbulb block text-3xl text-yellow-500 mb-2 animate-bounce"></i>
+                            Chagua mada unayotaka kujifunza upande wa kushoto, kisha ubonyeze kitufe cha <strong>"Fundisha sasa hivi"</strong> ili mwalimu Kavishe akufundishe mada hiyo rasmi kulingana na mtaala wa shule wa TET!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- TUKIO LA 2: MAZOEZI NA MITIHANI YA KUCHAGUA -->
+                <div id="tab_quiz" class="lesson-tab-content hidden glass-card rounded-2xl p-6 border border-slate-800 space-y-4">
+                    <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                        <h4 class="font-black text-sm text-yellow-500 uppercase tracking-wider">Jaribio la Kupima Uwezo (Quiz)</h4>
+                        <span id="quizScoreBadge" class="text-xs bg-slate-950 text-yellow-400 border border-yellow-500/20 px-2.5 py-1 rounded-full font-bold">Alama: 0/0</span>
+                    </div>
+
+                    <!-- Eneo la Maswali ya Quiz -->
+                    <div id="quizContainer" class="space-y-4 min-h-[300px]">
+                        <p class="text-gray-400 text-center py-16">Tafadhali chagua mada upande wa kushoto ili kutengeneza mazoezi ya mitihani.</p>
+                    </div>
+                </div>
+
+                <!-- CHUMBA CHA MWALIMU AI KAVISHE (SOGA YA MAULIZO YA MTOTO) -->
+                <div class="glass-card rounded-2xl p-6 border border-slate-800 space-y-4">
+                    <div class="flex items-center gap-3 border-b border-gray-800 pb-3">
+                        <div class="w-10 h-10 rounded-full school-gradient flex items-center justify-center text-white text-lg font-bold">K</div>
+                        <div>
+                            <h4 class="font-bold text-white text-sm">Mwalimu Kavishe</h4>
+                            <p class="text-[10px] text-gray-400">Je, kuna swali gumu la shuleni au hesabu inakusumbua? Uliza mwalimu akusaidie sasa hivi!</p>
+                        </div>
+                    </div>
+
+                    <!-- Chat box ya Mwalimu -->
+                    <div id="teacherChatBox" class="h-44 overflow-y-auto p-3 bg-slate-950/50 rounded-xl space-y-3 text-xs sm:text-sm">
+                        <div class="flex gap-2 text-gray-300">
+                            <strong>Mwalimu Kavishe:</strong> Hujambo mwanafunzi wangu! Mimi ni mwalimu wako naelewa mitaala yote ya shule za msingi na awali nchini Tanzania. Kama kuna swali kwenye mada yoyote au hesabu ngumu inakusumbua, iandike hapa chini nikufundishe!
+                        </div>
+                    </div>
+
+                    <!-- Sanduku la kuuliza swali la shule -->
+                    <div class="flex gap-2">
+                        <input type="text" id="teacherQueryInput" placeholder="Mfano: 'Kavishe, mzee Mkwawa alikuwa nani na alipigana vipi?' au 'Hesabu ya KDS'..." class="flex-1 bg-slate-900/80 text-sm p-3.5 rounded-xl border border-gray-800 focus:border-blue-500 focus:outline-none text-white" onkeydown="handleTeacherEnter(event)">
+                        <button onclick="askTeacher()" class="w-12 h-12 rounded-xl school-gradient text-white flex items-center justify-center hover:scale-105 transition">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- TOAST NOTIFICATION SYSTEM -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition duration-300 max-w-sm glass-card p-4 rounded-xl flex items-center gap-3 border-l-4 border-blue-500">
+        <div id="toastIcon" class="text-blue-400 text-lg"><i class="fa-solid fa-circle-check"></i></div>
+        <div id="toastMessage" class="text-xs font-semibold text-gray-200">Kila kitu kiko sawa!</div>
+    </div>
+
+    <script>
+        // MASHARTI NA DATA ZA MTAALA RASMI WA SHULE ZA MSINGI TANZANIA (TET)
+        const schoolSyllabus = {
+            "Chekechea (Awali)": {
+                icon: "fa-baby",
+                subjects: {
+                    "Kusoma na Kuandika": [
+                        "Kutambua Herufi A-Z na sauti zake",
+                        "Kuandika Mistari na Ambo (Patterns)",
+                        "Kusoma Maneno Meupe ya Silabi mbili",
+                        "Kutofautisha Herufi Kubwa na Ndogo"
+                    ],
+                    "Kuhesabu na Namba": [
+                        "Kutambua Namba 1 hadi 10",
+                        "Kuhesabu Vitu na Vifaa vya Shuleni",
+                        "Kulinganisha Ukubwa (Kubwa na Ndogo)",
+                        "Kujumlisha Rahisi kwa kutumia picha"
+                    ],
+                    "Sanaa na Michezo": [
+                        "Kuchora na Kupaka Rangi Maumbo",
+                        "Nyimbo za Watoto za Shuleni (Rhymes)",
+                        "Michezo ya Kushirikiana na Kujenga Mwili"
+                    ],
+                    "Afya na Mazingira": [
+                        "Usafi wa Mikono na Mwili mzima",
+                        "Kutambua Vyakula Bora vya Asili",
+                        "Mazingira Yetu ya Nyumbani na Shuleni"
+                    ]
+                }
+            },
+            "Standard 1 & 2": {
+                icon: "fa-child-reaching",
+                subjects: {
+                    "Kusoma (Reading)": [
+                        "Kutamka Sauti za herufi na silabi",
+                        "Kusoma sentensi fupi fupi",
+                        "Hadithi fupi za picha na mafunzo yake"
+                    ],
+                    "Kuandika (Writing)": [
+                        "Mwandiko mzuri wa herufi na sentensi",
+                        "Kujaza nafasi zilizo wazi kwa maneno",
+                        "Kuandika aya (Paragraph) fupi za hadithi"
+                    ],
+                    "Kuhesabu (Arithmetic)": [
+                        "Namba nzima kuanzia 1 hadi 100",
+                        "Kujumlisha na kutoa namba zisizozidi 50",
+                        "Kutambua sarafu na noti za kitanzania"
+                    ],
+                    "Afya na Mazingira": [
+                        "Kujikinga na magonjwa ya mlipuko",
+                        "Usafi wa darasa na mazingira ya shule",
+                        "Huduma ya kwanza kwa dharura ndogo"
+                    ]
+                }
+            },
+            "Standard 3 & 4": {
+                icon: "fa-child",
+                subjects: {
+                    "Sayansi na Teknolojia": [
+                        "Usafi wa Mwili na Mazingira ya Nyumbani",
+                        "Tabia za Vitu (Yabisi, Kimiminika na Gesi)",
+                        "Nishati ya Mwanga na Nishati ya Joto",
+                        "Mfumo wa Meng'enyo wa Chakula mwilini"
+                    ],
+                    "Maarifa ya Jamii": [
+                        "Mazingira Yetu na Utunzaji Wake wa Asili",
+                        "Mashujaa wa Nchi Yetu ya Tanzania (Mkwawa n.k.)",
+                        "Hali ya Hewa na Vipengele Vyake vya Kisayansi"
+                    ],
+                    "Hisabati": [
+                        "Kusoma na Kuandika Namba Nzima hadi 10,000",
+                        "Kujumlisha, Kutoa na Kuzidisha Namba",
+                        "Sehemu ya Kitu (Fractions & Decimals)"
+                    ],
+                    "Kiswahili": [
+                        "Ufahamu na Kusoma kwa Ufasaha",
+                        "Sarufi na Matumizi ya Lugha (Aina za maneno)",
+                        "Utunzi wa barua na mashairi mepesi"
+                    ],
+                    "English Language": [
+                        "Greetings and Introduction (Self-expression)",
+                        "Parts of Speech in English",
+                        "Reading Comprehension and Vocabulary"
+                    ]
+                }
+            },
+            "Standard 5 & 6": {
+                icon: "fa-user-graduate",
+                subjects: {
+                    "Maarifa ya Jamii (Historia na Jiografia)": [
+                        "Mashujaa wa Afrika (Mkwawa, Mirambo na Kinjeketile)",
+                        "Uvamizi wa Wakoloni barani Afrika na Harakati zake",
+                        "Chimbuko la Mwanadamu (Evolution)",
+                        "Ramani ya Tanzania na Vipengele Vyake vya Kitaalamu",
+                        "Mfumo wa Jua na Sayari Zake"
+                    ],
+                    "Sayansi na Teknolojia": [
+                        "Magonjwa ya Ambukizwa (UKIMWI, Kifua Kikuu, n.k.)",
+                        "Uzazi na Mabadiliko ya Mwili kwa Kubalehe",
+                        "Mashine Rahisi na Kazi Zake mazingirani",
+                        "Unyevunyevu na Hali ya Hewa duniani"
+                    ],
+                    "Hisabati": [
+                        "Namba Nzima hadi 1,000,000",
+                        "Kuzidisha na Kugawanya Desimali",
+                        "Aljebra ya Awali (Simple Algebra)",
+                        "Eneo na Mzingo wa Maumbo (Area & Perimeter)"
+                    ],
+                    "Kiswahili": [
+                        "Kusoma kwa kina na kuchambua hadithi",
+                        "Utunzi wa insha na hotuba fupi",
+                        "Mifano ya methali, vitendawili na misemo"
+                    ],
+                    "English Language": [
+                        "Tenses (Present, Past and Future Tense)",
+                        "Writing Friendly Letters and Essays",
+                        "Active and Passive Voice"
+                    ],
+                    "Uraia na Maadili": [
+                        "Uzalendo na Kuipenda Nchi Yetu ya Tanzania",
+                        "Haki na Wajibu wa Raia mazingirani",
+                        "Utawala Bora na Demokrasia"
+                    ]
+                }
+            },
+            "Standard 7 (NECTA Prep)": {
+                icon: "fa-graduation-cap",
+                subjects: {
+                    "Maarifa ya Jamii (NECTA History)": [
+                        "Kupigania Uhuru wa Tanganyika na Mapinduzi ya Zanzibar",
+                        "Kuanzishwa kwa Jamhuri ya Muungano wa Tanzania (1964)",
+                        "Harakati za Ukombozi Kusini mwa Afrika",
+                        "Ushirikiano wa Kimataifa (EAC, SADC, AU)"
+                    ],
+                    "Sayansi na Teknolojia": [
+                        "Mifumo ya Miili ya Wanyama (Mzunguko wa Damu)",
+                        "Mazingira na Uhifadhi wa Biolojia na Udongo",
+                        "Nguvu ya Sumaku na Umeme mwilini na nyumbani",
+                        "Vyanzo vya Nishati na Matumizi salama"
+                    ],
+                    "Hisabati (Mkakati wa NECTA)": [
+                        "Kutafuta KDS na KDK za Namba",
+                        "Mafumbo ya Aljebra (Algebraic Word Problems)",
+                        "Tofauti ya Uwiano na Wastani",
+                        "Takwimu na Maumbo ya Jiometri"
+                    ],
+                    "Kiswahili (Mkakati wa NECTA)": [
+                        "Sarufi ya Kiswahili na Uchambuzi wa Sentensi",
+                        "Ufahamu na Kujibu Maswali kwa Usahihi",
+                        "Fasihi Simulizi na Fasihi Andishi"
+                    ],
+                    "English Language (NECTA Prep)": [
+                        "Direct and Indirect Speech",
+                        "Comprehension and Sentence Construction",
+                        "Grammar and Vocabulary Exercises"
+                    ]
+                }
+            }
+        };
+
+        const quizzesDatabase = {
+            "Mashujaa wa Afrika (Mkwawa, Mirambo na Kinjeketile)": [
+                {
+                    q: "Ni kiongozi gani wa Wahehe aliyemgomea na kupigana na mkoloni wa Kijerumani huko Kalenga?",
+                    options: ["Chifu Mirambo", "Chifu Mkwawa", "Kinjeketile Ngwale", "Chifu Mangungo"],
+                    a: "Chifu Mkwawa"
+                },
+                {
+                    q: "Vita vya Majimaji viliongozwa na nani huko kusini mwa Tanganyika?",
+                    options: ["Chifu Mirambo", "Chifu Mkwawa", "Kinjeketile Ngwale", "Mtemi Isike"],
+                    a: "Kinjeketile Ngwale"
+                }
+            ],
+            "Tabia za Vitu (Yabisi, Kimiminika na Gesi)": [
+                {
+                    q: "Ni tabia gani inayoelezea vizuri kitu kilicho katika hali ya Yabisi (Solid)?",
+                    options: ["Hakina umbo maalumu", "Kina umbo maalumu na ujazo maalumu", "Kinachukua umbo la chombo", "Kinabadilika kuwa hewa mara moja"],
+                    a: "Kina umbo maalumu na ujazo maalumu"
+                }
+            ]
+        };
+
+        // STATE ZA PROGRAMU
+        let currentClass = "";
+        let currentSubject = "";
+        let currentTopic = "";
+
+        window.onload = function() {
+            const savedKey = localStorage.getItem('kavishe_shule_key');
+            if (savedKey) {
+                document.getElementById('apiKeyInput').value = savedKey;
+            }
+            renderClasses();
+        };
+
+        function saveApiKey() {
+            const val = document.getElementById('apiKeyInput').value.trim();
+            localStorage.setItem('kavishe_shule_key', val);
+            showToast("namba yako imehifadhiwa vizuri!", "key", "blue");
+        }
+
+        // KUBADILISHA NOTES NA QUIZ TABS
+        function switchLessonTab(tabId) {
+            document.querySelectorAll('.lesson-tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab_' + tabId).classList.remove('hidden');
+
+            document.getElementById('btn_tab_notes').className = tabId === 'notes'
+                ? "flex-1 py-3 text-xs font-bold rounded-lg text-blue-400 bg-slate-900 transition flex items-center justify-center gap-2"
+                : "flex-1 py-3 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition flex items-center justify-center gap-2";
+
+            document.getElementById('btn_tab_quiz').className = tabId === 'quiz'
+                ? "flex-1 py-3 text-xs font-bold rounded-lg text-yellow-500 bg-slate-900 transition flex items-center justify-center gap-2"
+                : "flex-1 py-3 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition flex items-center justify-center gap-2";
+        }
+
+        // RENDER VYUMBA VYA MADARASA
+        function renderClasses() {
+            const container = document.getElementById('classSelector');
+            container.innerHTML = '';
+            
+            Object.keys(schoolSyllabus).forEach(cls => {
+                const icon = schoolSyllabus[cls].icon;
+                container.innerHTML += `
+                    <button onclick="selectClass('${cls}')" id="btn_class_${cls.replace(/[\s\(\),&]/g, '_')}" class="class-btn p-3 rounded-xl border border-gray-800 bg-slate-900/50 hover:border-blue-500 text-center transition">
+                        <i class="fa-solid ${icon} block text-lg text-blue-400 mb-1"></i>
+                        <span class="text-xs font-bold text-white block">${cls}</span>
+                    </button>
+                `;
+            });
+        }
+
+        function selectClass(className) {
+            currentClass = className;
+
+            document.querySelectorAll('.class-btn').forEach(btn => btn.classList.remove('border-blue-500', 'bg-blue-950/40'));
+            
+            const targetId = `btn_class_${className.replace(/[\s\(\),&]/g, '_')}`;
+            const targetBtn = document.getElementById(targetId);
+            if (targetBtn) targetBtn.classList.add('border-blue-500', 'bg-blue-950/40');
+
+            // Jaza masomo husika
+            const container = document.getElementById('subjectSelector');
+            container.innerHTML = '';
+
+            const subjects = Object.keys(schoolSyllabus[className].subjects);
+            subjects.forEach(sub => {
+                container.innerHTML += `
+                    <button onclick="selectSubject('${sub}')" id="btn_sub_${sub.replace(/[\s\(\),&]/g, '_')}" class="subject-btn w-full p-3 text-left rounded-xl border border-gray-850 bg-slate-900/40 text-xs font-bold text-gray-300 hover:border-blue-500 transition flex items-center gap-2">
+                        <i class="fa-solid fa-book-bookmark text-blue-500"></i> ${sub}
+                    </button>
+                `;
+            });
+
+            // Safisha mada
+            document.getElementById('topicSelector').innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Sasa chagua Somo ili uone mada zake au kuzivuta kwa AI.</p>`;
+            document.getElementById('btnFetchTopics').classList.add('hidden');
+            showToast(`Umechagua ${className}!`, "school", "blue");
+        }
+
+        // KUCHAGUA SOMO NA KUONYESHA MADA ZAKE
+        function selectSubject(subName) {
+            currentSubject = subName;
+
+            document.querySelectorAll('.subject-btn').forEach(btn => btn.classList.remove('border-blue-500', 'bg-blue-950/20', 'text-white'));
+            const targetId = `btn_sub_${subName.replace(/[\s\(\),&]/g, '_')}`;
+            const targetBtn = document.getElementById(targetId);
+            if (targetBtn) targetBtn.classList.add('border-blue-500', 'bg-blue-950/20', 'text-white');
+
+            // Sasisha status bar
+            document.getElementById('statusText').innerText = `${currentClass} — ${subName}`;
+            const badge = document.getElementById('classBadge');
+            badge.innerText = currentClass;
+            badge.classList.remove('hidden');
+
+            // Onyesha kitufe cha AI cha kuvuta mada zote
+            document.getElementById('btnFetchTopics').classList.remove('hidden');
+
+            // Jaza mada za awali zilizopo
+            renderSyllabusTopics(schoolSyllabus[currentClass].subjects[subName]);
+            showToast(`Umechagua somo la ${subName}!`, "book-open", "blue");
+        }
+
+        // RENDER MADA ZILIZOPO
+        function renderSyllabusTopics(topicsList) {
+            const container = document.getElementById('topicSelector');
+            container.innerHTML = '';
+
+            topicsList.forEach((top, idx) => {
+                container.innerHTML += `
+                    <button onclick="selectTopic('${top}')" id="btn_top_${top.replace(/[\s\(\),&?'"]/g, '_')}" class="topic-btn w-full p-2.5 text-left rounded-lg bg-slate-950/60 hover:bg-slate-900 text-[11px] text-gray-400 hover:text-white transition flex items-start gap-1.5">
+                        <span class="font-bold text-blue-500 shrink-0">${idx+1}.</span> ${top}
+                    </button>
+                `;
+            });
+        }
+
+        async function fetchSyllabusViaAi() {
+            const apiKey = localStorage.getItem('kavishe_shule_key');
+            if (!apiKey) {
+                return showToast("Tafadhali weka namba yakujiunga kwanza juu!", "exclamation-triangle", "red");
+            }
+
+            const container = document.getElementById('topicSelector');
+            container.innerHTML = `
+                <div class="text-center py-6 text-gray-400 space-y-2">
+                    <i class="fa-solid fa-spinner animate-spin text-xl text-yellow-500"></i>
+                    <p class="text-[10px] font-bold">Mwalimu Kavishe anatafuta mtaala rasmi wa TET...</p>
+                </div>
+            `;
+
+            const promptText = `
+            Wewe ni mtaalamu wa Taasisi ya Elimu Tanzania (TET). 
+            Orodhesha mada zote rasmi na muhimu (Syllabus topics) zisizopungua 5 na zisizozidi 8 za kitabu cha kiada cha "${currentClass}", somo la "${currentSubject}" nchini Tanzania.
+            Rudisha majibu yako katika muundo wa safu ya JSON tu, usiongeze maneno mengine kabla au baada ya JSON ili niweze kuisoma kwenye JavaScript:
+            [
+                "Mada ya Kwanza",
+                "Mada ya Pili"
+            ]
+            `;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }]
+                    })
+                });
+
+                const data = await res.json();
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    let text = data.candidates[0].content.parts[0].text;
+                    text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+                    
+                    const parsedTopics = JSON.parse(text);
+                    
+                    // Sasisha database ya ndani kwa darasa na somo hili
+                    schoolSyllabus[currentClass].subjects[currentSubject] = parsedTopics;
+                    
+                    // Render upya
+                    renderSyllabusTopics(parsedTopics);
+                    showToast("Mada rasmi za TET zimevutwa na kupakiwa kwa mafanikio!", "check-double", "blue");
+                }
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `<p class="text-red-400 text-xs text-center py-6">Imeshindikana kuvuta mada. Hakikisha namba ni sahihi.</p>`;
+            }
+        }
+
+        // KUCHAGUA MADA MAHUSUSI YA SOMO
+        function selectTopic(topName) {
+            currentTopic = topName;
+
+            document.querySelectorAll('.topic-btn').forEach(btn => btn.classList.remove('bg-blue-950/30', 'text-white'));
+            const targetId = `btn_top_${topName.replace(/[\s\(\),&?'"]/g, '_')}`;
+            const targetBtn = document.getElementById(targetId);
+            if (targetBtn) targetBtn.classList.add('bg-blue-950/30', 'text-white');
+
+            document.getElementById('notesTitle').innerText = topName;
+
+            // Reset notes screen
+            document.getElementById('lessonContentContainer').innerHTML = `
+                <div class="text-center py-16 text-gray-400 space-y-3">
+                    <i class="fa-solid fa-graduation-cap text-3xl text-blue-400 animate-pulse"></i>
+                    <p>Umechagua mada ya: <strong>${topName}</strong></p>
+                    <p class="text-xs">Bonyeza kitufe cha <strong>"Fundisha sasa hivi"</strong> juu ili mwalimu Kavishe akufundishe vizuri.</p>
+                </div>
+            `;
+
+            // Tengeneza upya au fanya maandalizi ya quizzes
+            generateQuiz(topName);
+            switchLessonTab('notes');
+        }
+
+        let activeAnswers = {};
+        function generateQuiz(topicName) {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            activeAnswers = {};
+            document.getElementById('quizScoreBadge').innerText = "Alama: 0/0";
+
+            const questions = quizzesDatabase[topicName];
+            if (!questions) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <i class="fa-solid fa-face-smile block text-3xl mb-2 text-yellow-500"></i>
+                        <p class="text-xs">Mwalimu Kavishe bado hajatunga maswali ya mada hii.</p>
+                        <button onclick="generateAiQuiz('${topicName}')" class="mt-4 bg-yellow-600 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition hover:scale-105 inline-flex items-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Tunga mitihani mwalimu kaviahe
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            questions.forEach((qObj, idx) => {
+                let optionsHtml = '';
+                qObj.options.forEach(opt => {
+                    optionsHtml += `
+                        <label class="flex items-center gap-2 p-3 bg-slate-900 rounded-lg border border-slate-800 hover:border-yellow-500/30 cursor-pointer transition text-xs">
+                            <input type="radio" name="q_${idx}" value="${opt}" onchange="checkAnswer(${idx}, '${opt}', '${qObj.a}')" class="text-yellow-500 focus:ring-0">
+                            <span>${opt}</span>
+                        </label>
+                    `;
+                });
+
+                container.innerHTML += `
+                    <div class="p-4 bg-slate-950/70 rounded-xl border border-slate-900 space-y-3">
+                        <p class="text-xs font-black text-yellow-500">SWALI LA ${idx+1}:</p>
+                        <p class="text-sm font-semibold text-white">${qObj.q}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            ${optionsHtml}
+                        </div>
+                        <div id="feedback_${idx}" class="hidden text-xs font-bold p-2.5 rounded-lg"></div>
+                    </div>
+                `;
+            });
+        }
+
+        function checkAnswer(questionIdx, selectedOpt, correctAns) {
+            const fb = document.getElementById(`feedback_${questionIdx}`);
+            fb.classList.remove('hidden');
+
+            if (selectedOpt === correctAns) {
+                fb.className = "text-xs font-bold p-2.5 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-500/10";
+                fb.innerHTML = `<i class="fa-solid fa-circle-check"></i> Sahihi kabisa! Jibu ni **${correctAns}**`;
+                activeAnswers[questionIdx] = true;
+            } else {
+                fb.className = "text-xs font-bold p-2.5 rounded-lg bg-red-950 text-red-400 border border-red-500/10";
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Si sahihi. Jibu sahihi ni: <strong>${correctAns}</strong>`;
+                activeAnswers[questionIdx] = false;
+            }
+
+            // Hesabu alama
+            let score = 0;
+            let total = quizzesDatabase[currentTopic].length;
+            Object.keys(activeAnswers).forEach(k => {
+                if (activeAnswers[k] === true) score++;
+            });
+
+            document.getElementById('quizScoreBadge').innerText = `Alama: ${score}/${total}`;
+        }
+
+        async function teachMeNow() {
+            if (!currentTopic) {
+                return showToast("Tafadhali chagua Mada kwanza kwenye dashbord yako!", "exclamation-triangle", "red");
+            }
+
+            const apiKey = localStorage.getItem('kavishe_shule_key');
+            if (!apiKey) {
+                return showToast("Tafadhali weka namba yako yakujiunga na darasa apo juu!", "exclamation-triangle", "red");
+            }
+
+            const container = document.getElementById('lessonContentContainer');
+            container.innerHTML = `
+                <div class="text-center py-20 text-gray-400 space-y-3">
+                    <i class="fa-solid fa-spinner animate-spin text-3xl text-blue-500"></i>
+                    <p class="font-bold text-white">Mwalimu Kavishe anaandika somo ubaoni...</p>
+                    <p class="text-xs">Inachambua mtaala rasmi, tafadhali subiri kidogo...</p>
+                </div>
+            `;
+
+            const systemContext = `
+            Wewe ni Mwalimu Kavishe, mwalimu wa awali na msingi mwenye uzoefu mkubwa sana nchini Tanzania.
+            Kazi yako ni kuandika na kumfundisha mwanafunzi mada ifuatayo:
+            - DARASA: ${currentClass}
+            - SOMO: ${currentSubject}
+            - MADA MAHUSUSI YA KITABU: "${currentTopic}"
+            
+            MAAGIZO YA KUFUNDISHA:
+            1. Fundisha kwa lugha ya Kiswahili rahisi sana, inayohamasisha na kueleweka vizuri na mtoto wa umri na darasa hili.
+            2. Toa mifano ya asili iliyopo katika mazingira ya kitanzania ili aelewe haraka.
+            3. Hakikisha maelezo yanaendana kikamilifu na mtaala rasmi wa TET.
+            4. Weka maelezo katika muundo mzuri wa aya (Paragraphs) na vijamashimo (Bullet points) ili yawe mepesi kusomeka.
+            `;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `${systemContext}\n\nAndika somo rasmi la kitaalamu la mada ya: "${currentTopic}".` }] }]
+                    })
+                });
+
+                const data = await res.json();
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    const reply = data.candidates[0].content.parts[0].text;
+                    container.innerHTML = `<span id="typewriter_lessons"></span>`;
+                    runTypewriter(reply, "typewriter_lessons", container);
+                } else {
+                    throw new Error("API failed");
+                }
+
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `
+                    <div class="text-center py-16 text-red-400 space-y-3">
+                        <i class="fa-solid fa-triangle-exclamation text-3xl"></i>
+                        <p class="font-bold">Kuna hitilafu! Hakikisha namba yako ni sahihi.</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function generateAiQuiz(topicName) {
+            const apiKey = localStorage.getItem('kavishe_shule_key');
+            if (!apiKey) {
+                return showToast("Tafadhali weka namba yako ya kujiunga apo juu!", "exclamation-triangle", "red");
+            }
+
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = `
+                <div class="text-center py-20 text-gray-400 space-y-3">
+                    <i class="fa-solid fa-wand-magic-sparkles animate-pulse text-3xl text-yellow-500"></i>
+                    <p class="font-bold text-white">Mwalimu Kavishe anatunga maswali ya mtihani sasa...</p>
+                    <p class="text-xs">Inatengeneza maswali 3 ya kuchagua (A, B, C, D) ya NECTA.</p>
+                </div>
+            `;
+
+            const promptText = `
+            Tunga maswali matatu ya kuchagua (A, B, C, D) kwa mtaala wa awali/msingi Tanzania kuhusu mada: "${topicName}".
+            Rudisha katika muundo rasmi wa JSON tu, usiongeze neno lingine lolote kabla au baada ya JSON:
+            [
+                {
+                    "q": "andika swali hapa",
+                    "options": ["chaguo 1", "chaguo 2", "chaguo 3", "chaguo 4"],
+                    "a": "chaguo ambalo ni sahihi kati ya hayo manne"
+                }
+            ]
+            `;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }]
+                    })
+                });
+
+                const data = await res.json();
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    let text = data.candidates[0].content.parts[0].text;
+                    text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+                    
+                    const parsedQuestions = JSON.parse(text);
+                    quizzesDatabase[topicName] = parsedQuestions;
+                    
+                    generateQuiz(topicName);
+                    showToast("Maswali ya mtihani yamekamilika!", "pencil", "blue");
+                }
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `<p class="text-red-400 text-xs text-center py-12">Imeshindikana kutunga maswali kwa mwalimu kavishe.</p>`;
+            }
+        }
+
+        // CHAT NA MWALIMU AI
+        function handleTeacherEnter(event) {
+            if (event.key === 'Enter') {
+                askTeacher();
+            }
+        }
+
+        async function askTeacher() {
+            const input = document.getElementById('teacherQueryInput');
+            const query = input.value.trim();
+            if (!query) return;
+
+            const chatBox = document.getElementById('teacherChatBox');
+            chatBox.innerHTML += `
+                <div class="flex gap-2 justify-end">
+                    <div class="bg-blue-950/80 text-blue-200 p-2.5 rounded-l-lg rounded-br-lg text-right max-w-[85%]">
+                        <b>Wewe:</b> ${query}
+                    </div>
+                </div>
+            `;
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const apiKey = localStorage.getItem('kavishe_shule_key');
+            if (!apiKey) {
+                return showToast("Tafadhali weka namba yako ya darasa juu ya App!", "exclamation-triangle", "red");
+            }
+
+            const loadingId = "load_" + Date.now();
+            chatBox.innerHTML += `
+                <div class="flex gap-2 text-gray-400" id="${loadingId}">
+                    <strong>Mwalimu:</strong> Mwalimu anaandika maelekezo ubaoni...
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const systemPrompt = `
+            Wewe ni Mwalimu Kavishe, mwalimu wa awali/shule ya msingi nchini Tanzania. 
+            Eleza majibu kwa mwanafunzi kwa lugha ya Kiswahili rahisi, ya kuvutia na yenye adabu na motisha.
+            usijitambulishe wewe ni AI fundisha na kujitambulisha kama binadamu.
+            Ujumbe wa sasa wa mwanafunzi: "${query}"
+            `;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: systemPrompt }] }]
+                    })
+                });
+
+                const data = await res.json();
+                document.getElementById(loadingId).remove();
+
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    const reply = data.candidates[0].content.parts[0].text;
+                    const ansId = "ans_" + Date.now();
+                    chatBox.innerHTML += `
+                        <div class="flex gap-2 text-gray-200">
+                            <span id="${ansId}"></span>
+                        </div>
+                    `;
+                    runTypewriter(reply, ansId, chatBox);
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById(loadingId).innerHTML = "<strong>Mwalimu:</strong> Hitilafu imetokea. Kagua internet yako.";
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // NYENDO ZA TYPEWRITER EFFECT
+        function runTypewriter(text, elementId, chatBoxContainer = null) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = "";
+            let i = 0;
+            const speed = 6;
+
+            const formatted = text
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+            function type() {
+                if (i < formatted.length) {
+                    if (formatted.charAt(i) === '<') {
+                        let tagEnd = formatted.indexOf('>', i);
+                        if (tagEnd !== -1) {
+                            el.innerHTML += formatted.substring(i, tagEnd + 1);
+                            i = tagEnd + 1;
+                        }
+                    } else {
+                        el.innerHTML += formatted.charAt(i);
+                        i++;
+                    }
+                    if (chatBoxContainer) {
+                        chatBoxContainer.scrollTop = chatBoxContainer.scrollHeight;
+                    }
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // TOAST NOTIFICATIONS
+        function showToast(message, icon, color) {
+            const toast = document.getElementById('toastNotification');
+            const tMsg = document.getElementById('toastMessage');
+            const tIcon = document.getElementById('toastIcon');
+
+            tMsg.innerText = message;
+            tIcon.innerHTML = `<i class="fa-solid fa-${icon}"></i>`;
+            
+            toast.className = `fixed bottom-5 right-5 z-50 transform transition duration-300 max-w-sm glass-card p-4 rounded-xl flex items-center gap-3 border-l-4 ${color === 'red' ? 'border-red-500' : 'border-blue-500'}`;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
